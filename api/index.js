@@ -8,18 +8,18 @@ app.use(cors());
 app.use(cookieParser());
 
 // ⚠️ حط بياناتك هنا (من Discord Developer Portal)
-const CLIENT_ID = '1581001387704058050'; // الآي دي بتاع البوت بتاعك
-const CLIENT_SECRET = 'حط_الـ_Client_Secret_هنا'; // موجود في صفحة OAuth2
-const REDIRECT_URI = 'https://marawan-dashbord.vercel.app/auth/callback'; // رابط موقعك
+const CLIENT_ID = '1581001387704058050'; 
+const CLIENT_SECRET = 'حط_الـ_Client_Secret_هنا'; 
+const REDIRECT_URI = 'https://marawan-dashbord-a17o.vercel.app/api/auth/callback'; // غير الرابط ده لاسم مشروعك الجديد
 
 // 1. تسجيل الدخول
-app.get('/auth/discord', (req, res) => {
+app.get('/api/auth/discord', (req, res) => {
     const url = `https://discord.com/api/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=code&scope=identify%20guilds`;
     res.redirect(url);
 });
 
 // 2. بعد ما ديسكورد يرجع المستخدم
-app.get('/auth/callback', async (req, res) => {
+app.get('/api/auth/callback', async (req, res) => {
     const code = req.query.code;
     if (!code) return res.redirect('/?error=no_code');
 
@@ -48,13 +48,13 @@ app.get('/auth/callback', async (req, res) => {
         // فلترة السيرفرات اللي هو أدمن فيها (صلاحية 8 = Administrator)
         const adminGuilds = guildsResponse.data.filter(g => (g.permissions & 8) === 8);
 
-        // حفظ البيانات في كوكيز عشان الموقع يقرأها
-        res.cookie('user', JSON.stringify(userResponse.data), { httpOnly: false });
-        res.cookie('guilds', JSON.stringify(adminGuilds), { httpOnly: false });
+        // حفظ البيانات في كوكيز
+        res.cookie('user', JSON.stringify(userResponse.data), { secure: true, sameSite: 'none' });
+        res.cookie('guilds', JSON.stringify(adminGuilds), { secure: true, sameSite: 'none' });
         
-        res.redirect('/?login=success');
+        res.redirect('/');
     } catch (error) {
-        console.error(error);
+        console.error(error.response ? error.response.data : error.message);
         res.redirect('/?error=auth_failed');
     }
 });
