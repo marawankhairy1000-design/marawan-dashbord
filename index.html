@@ -3,194 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MARAWAN'S Dashboard</title>
+    <title>MARAWAN'S — All-in-One Discord Bot</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background: #000; color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        html { scroll-behavior: smooth; }
+        body { background: #000; color: #fff; min-height: 100vh; overflow-x: hidden; }
 
-        /* شاشة تسجيل الدخول (تظهر أولاً) */
-        #login-screen {
-            flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; padding: 2rem;
-        }
-        #login-screen h1 { font-size: 3rem; font-weight: 900; margin-bottom: 1rem; }
-        #login-screen p { color: #888; margin-bottom: 2.5rem; font-size: 1.1rem; }
-        
-        .discord-btn {
-            display: inline-flex; align-items: center; gap: 12px;
-            background: #5865F2; color: #fff; padding: 1rem 2.5rem;
-            border-radius: 50px; font-size: 1.1rem; font-weight: bold;
-            text-decoration: none; transition: 0.2s; box-shadow: 0 4px 15px rgba(88, 101, 242, 0.3);
-        }
-        .discord-btn:hover { background: #4752C4; transform: translateY(-2px); }
-
-        /* لوحة التحكم (تظهر بعد تسجيل الدخول) */
-        #dashboard-screen {
-            display: none; flex-direction: column; min-height: 100vh;
-        }
-        
-        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 3rem; border-bottom: 1px solid #222; background: rgba(0,0,0,0.8); }
-        .logo { font-size: 1.4rem; font-weight: 800; }
+        /* Navbar */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 3rem; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); border-bottom: 1px solid #222; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: 1px; }
         .logo span { color: #888; }
-        .user-info { display: flex; align-items: center; gap: 10px; font-weight: bold; }
-        .user-info img { width: 35px; height: 35px; border-radius: 50%; }
 
-        .dashboard-content { flex: 1; display: flex; justify-content: center; align-items: center; padding: 2rem; }
-        .card { background: #0a0a0a; border: 1px solid #222; border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 500px; }
-        .card h2 { margin-bottom: 1.5rem; font-size: 1.8rem; }
+        /* Hero */
+        .hero { position: relative; display: flex; align-items: center; justify-content: center; min-height: 85vh; padding: 2rem 3rem; text-align: center; background: url('https://files.catbox.moe/67uyzl.jpeg') center/cover no-repeat; }
+        .hero::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 1; }
+        .hero-content { position: relative; z-index: 2; max-width: 800px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .hero-tag { display: inline-block; font-size: 0.75rem; letter-spacing: 3px; color: #ccc; border: 1px solid #555; padding: 0.4rem 1rem; border-radius: 30px; margin-bottom: 1.5rem; text-transform: uppercase; }
+        .hero-text h1 { font-size: 4.5rem; font-weight: 900; line-height: 1.1; margin-bottom: 1.5rem; color: #fff; letter-spacing: -1px; }
+        .hero-text h1 em { font-style: normal; color: #888; }
+        .hero-text p { font-size: 1.1rem; color: #aaa; line-height: 1.7; margin-bottom: 2rem; }
         
-        select, input, button { width: 100%; padding: 14px; margin-bottom: 1rem; background: #000; color: #fff; border: 1px solid #333; border-radius: 8px; font-size: 1rem; outline: none; }
-        select:focus, input:focus { border-color: #5865F2; }
-        button { background: #fff; color: #000; font-weight: bold; cursor: pointer; transition: 0.2s; border: none; }
-        button:hover { background: #ddd; }
+        .btn-primary { display: inline-block; background: #fff; color: #000; padding: 1rem 3rem; border-radius: 8px; font-size: 1.05rem; font-weight: 700; text-decoration: none; transition: transform 0.2s, background 0.2s; }
+        .btn-primary:hover { transform: translateY(-2px); background: #ddd; }
+
+        /* Features */
+        .features { padding: 5rem 3rem; max-width: 1300px; margin: 0 auto; }
+        .features-header { text-align: center; margin-bottom: 3rem; }
+        .features-header h2 { font-size: 2.5rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem; }
+        .features-header p { color: #888; font-size: 1rem; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .feature-card { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 12px; padding: 2rem; transition: border-color 0.3s, transform 0.3s; }
+        .feature-card:hover { border-color: #444; transform: translateY(-3px); }
+        .feature-icon { width: 44px; height: 44px; border-radius: 10px; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800; margin-bottom: 1.2rem; }
+        .feature-card h3 { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.6rem; }
+        .feature-card p { color: #777; font-size: 0.95rem; line-height: 1.6; }
+
+        /* Support */
+        .support { max-width: 600px; margin: 0 auto; padding: 5rem 2rem; border-top: 1px solid #1a1a1a; }
+        .support h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; text-align: center; }
+        .support .subtitle { color: #888; font-size: 1rem; margin-bottom: 2.5rem; text-align: center; }
+        .support-form { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 12px; padding: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; background: #000; border: 1px solid #222; color: #fff; padding: 0.8rem 1rem; border-radius: 8px; font-size: 0.95rem; font-family: inherit; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #fff; }
+        .form-group textarea { min-height: 120px; resize: vertical; }
         
-        .hidden { display: none !important; }
-        .msg { text-align: center; margin-top: 1rem; font-weight: bold; font-size: 0.9rem; }
-        .success { color: #4ade80; } .error { color: #ef4444; }
-        footer { text-align: center; padding: 1.5rem; color: #555; font-size: 0.8rem; border-top: 1px solid #222; }
+        .rating-group { display: flex; gap: 0.5rem; flex-direction: row-reverse; justify-content: flex-end; }
+        .rating-group input { display: none; }
+        .rating-group label { font-size: 2rem; color: #333; cursor: pointer; transition: color 0.2s; padding: 0; }
+        .rating-group input:checked ~ label, .rating-group label:hover, .rating-group label:hover ~ label { color: #fff; }
+        
+        .submit-btn { display: inline-block; background: #fff; color: #000; padding: 0.95rem 2.5rem; border-radius: 8px; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: transform 0.2s, background 0.2s; width: 100%; }
+        .submit-btn:hover { transform: translateY(-2px); background: #ddd; }
+        .success-msg { display: none; background: rgba(255,255,255,0.05); border: 1px solid #444; border-radius: 8px; padding: 1rem; margin-top: 1rem; color: #fff; text-align: center; }
+        .success-msg.show { display: block; }
+        footer { text-align: center; padding: 2.5rem; color: #555; font-size: 0.85rem; border-top: 1px solid #1a1a1a; }
+
+        @media (max-width: 900px) {
+            .hero-text h1 { font-size: 2.5rem; }
+            nav { padding: 1rem 1.5rem; }
+        }
     </style>
 </head>
 <body>
 
-    <!-- 1. شاشة البداية (Continue with Discord) -->
-    <div id="login-screen">
-        <h1>MARAWAN'S</h1>
-        <p>Manage your server shortcuts easily.</p>
-        <a href="/auth/discord" class="discord-btn">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
-            Continue with Discord
-        </a>
-    </div>
+    <nav>
+        <div class="logo">MARAWAN<span>'S</span></div>
+    </nav>
 
-    <!-- 2. لوحة التحكم (تظهر بعد الدخول) -->
-    <div id="dashboard-screen">
-        <nav>
-            <div class="logo">MARAWAN<span>'S</span></div>
-            <div class="user-info" id="userProfile">
-                <!-- الاسم والصورة تظهر هنا -->
-            </div>
-        </nav>
-
-        <div class="dashboard-content">
-            <div class="card" id="step1">
-                <h2>Select a Server</h2>
-                <select id="serverSelect">
-                    <option value="">Loading your servers...</option>
-                </select>
-                <button onclick="loadCommands()">Next</button>
-            </div>
-
-            <div class="card hidden" id="step2">
-                <h2>Create Shortcut</h2>
-                <p style="color:#888; margin-bottom:1rem;">Server: <span id="selectedServerName" style="color:#fff;"></span></p>
-                <select id="commandSelect">
-                    <option value="ban">Ban Member</option>
-                    <option value="kick">Kick Member</option>
-                    <option value="warn">Warn Member</option>
-                    <option value="mute">Mute Member</option>
-                    <option value="role add">Add Role</option>
-                </select>
-                <input type="text" id="shortcutName" placeholder="Shortcut name (e.g. b, k, r)">
-                <button onclick="saveShortcut()">Save Shortcut</button>
-                <div id="msg" class="msg hidden"></div>
-                <button onclick="goBack()" style="background: transparent; color: #888; border: 1px solid #333; margin-top: 1rem;">Back</button>
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <span class="hero-tag">All-in-One Discord Bot</span>
+                <h1>Everything your<br>server <em>needs.</em></h1>
+                <p>Security, moderation, tickets & more — one powerful bot for your entire Discord server.</p>
+                <a class="btn-primary" href="https://discord.com/oauth2/authorize?client_id=1581001387704058050&permissions=0&integration_type=0&scope=bot" target="_blank">Join Bot From Here</a>
             </div>
         </div>
+    </section>
 
-        <footer>© 2026 MARAWAN'S</footer>
-    </div>
+    <section class="features" id="features">
+        <div class="features-header">
+            <h2>Features</h2>
+            <p>Everything you need to manage and protect your server.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card"><div class="feature-icon">S</div><h3>Advanced Security</h3><p>Anti-spam, anti-link, anti-invite & more.</p></div>
+            <div class="feature-card"><div class="feature-icon">B</div><h3>Bad Words Filter</h3><p>Add banned words with custom punishments per word.</p></div>
+            <div class="feature-card"><div class="feature-icon">T</div><h3>Ticket System</h3><p>Full ticket setup with custom embeds and buttons.</p></div>
+            <div class="feature-card"><div class="feature-icon">M</div><h3>Moderation</h3><p>Warn, mute, kick, ban, purge & more with logs.</p></div>
+        </div>
+    </section>
+
+    <section class="support" id="support">
+        <h2>Support</h2>
+        <p class="subtitle">Having an issue? Tell us about it and rate your experience.</p>
+        <form class="support-form" id="supportForm">
+            <div class="form-group">
+                <label for="name">Your Name / Discord Tag</label>
+                <input type="text" id="name" placeholder="e.g. Marawan#1234" required>
+            </div>
+            <div class="form-group">
+                <label for="issueType">Issue Type</label>
+                <select id="issueType" required>
+                    <option value="">-- Select --</option>
+                    <option value="bug">Bug / Error</option>
+                    <option value="feature">Feature Request</option>
+                    <option value="abuse">Report a User</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="message">Describe Your Problem</label>
+                <textarea id="message" placeholder="Write your issue here..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Rate Your Experience (1-5)</label>
+                <div class="rating-group">
+                    <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
+                    <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
+                    <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label>
+                    <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
+                    <input type="radio" id="star1" name="rating" value="1" required><label for="star1">★</label>
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">Submit</button>
+            <div class="success-msg" id="successMsg">✅ Your message has been sent. Thank you!</div>
+        </form>
+    </section>
+
+    <footer>
+        © 2026 MARAWAN'S
+    </footer>
 
     <script>
-        // ⚠️ حط رابط Wispbyte بتاعك هنا
-        const BOT_API_URL = "https://your-wispbyte-url.com"; 
-
-        let currentGuildId = "";
-        let currentGuildName = "";
-
-        // دالة بتقرأ الكوكيز عشان تعرف هو مسجل دخول ولا لأ
-        function getCookie(name) {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
-        }
-
-        window.onload = async () => {
-            const userCookie = getCookie('user');
-            const guildsCookie = getCookie('guilds');
-
-            if (userCookie && guildsCookie) {
-                // 1. المستخدم مسجل دخول -> نخفي شاشة اللوجين ونظهر الداشبورد
-                document.getElementById('login-screen').style.display = 'none';
-                document.getElementById('dashboard-screen').style.display = 'flex';
-
-                // 2. نعرض بيانات المستخدم
-                const user = JSON.parse(decodeURIComponent(userCookie));
-                document.getElementById('userProfile').innerHTML = `
-                    <img src="https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png" alt="Avatar">
-                    <span>${user.username}</span>
-                `;
-
-                // 3. نعرض السيرفرات اللي هو أدمن فيها
-                const guilds = JSON.parse(decodeURIComponent(guildsCookie));
-                const select = document.getElementById('serverSelect');
-                select.innerHTML = '<option value="">-- Choose a server --</option>';
-                
-                if (guilds.length === 0) {
-                    select.innerHTML = '<option value="">❌ No servers found (Bot must be in the server)</option>';
-                } else {
-                    guilds.forEach(g => {
-                        select.innerHTML += `<option value="${g.id}" data-name="${g.name}">${g.name}</option>`;
-                    });
-                }
-            } else {
-                // 4. مش مسجل دخول -> يظهرله شاشة اللوجين
-                document.getElementById('login-screen').style.display = 'flex';
-                document.getElementById('dashboard-screen').style.display = 'none';
-            }
-        };
-
-        function loadCommands() {
-            const select = document.getElementById('serverSelect');
-            currentGuildId = select.value;
-            currentGuildName = select.options[select.selectedIndex].getAttribute('data-name');
-            
-            if (!currentGuildId) return alert("Please select a server first!");
-            
-            document.getElementById('selectedServerName').innerText = currentGuildName;
-            document.getElementById('step1').classList.add('hidden');
-            document.getElementById('step2').classList.remove('hidden');
-        }
-
-        function goBack() {
-            document.getElementById('step1').classList.remove('hidden');
-            document.getElementById('step2').classList.add('hidden');
-        }
-
-        async function saveShortcut() {
-            const command = document.getElementById('commandSelect').value;
-            const name = document.getElementById('shortcutName').value.trim().toLowerCase();
-            const msgDiv = document.getElementById('msg');
-
-            if (!name) return alert("Please enter a shortcut name!");
-
-            try {
-                // بيبعت للبوت في Wispbyte عشان يحفظ
-                const res = await fetch(`${BOT_API_URL}/api/save_shortcut`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ guild_id: currentGuildId, command: command, name: name })
-                });
-                const data = await res.json();
-                msgDiv.innerText = data.message;
-                msgDiv.className = data.status === "success" ? "msg success" : "msg error";
-                msgDiv.classList.remove('hidden');
-                setTimeout(() => msgDiv.classList.add('hidden'), 4000);
-            } catch (e) {
-                msgDiv.innerText = "❌ Failed to connect to bot. Is it online?";
-                msgDiv.className = "msg error";
-                msgDiv.classList.remove('hidden');
-            }
-        }
+        document.getElementById('supportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const msg = document.getElementById('successMsg');
+            msg.classList.add('show');
+            this.reset();
+            setTimeout(() => msg.classList.remove('show'), 4000);
+        });
     </script>
+
 </body>
 </html>
