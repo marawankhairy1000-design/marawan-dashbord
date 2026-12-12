@@ -1,151 +1,187 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MARAWAN'S — All-in-One Discord Bot</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        html { scroll-behavior: smooth; }
-        body { background: #000; color: #fff; min-height: 100vh; overflow-x: hidden; }
-
-        /* Navbar */
-        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 3rem; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); border-bottom: 1px solid #222; position: sticky; top: 0; z-index: 100; }
-        .logo { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: 1px; }
-        .logo span { color: #888; }
-
-        /* Hero */
-        .hero { position: relative; display: flex; align-items: center; justify-content: center; min-height: 85vh; padding: 2rem 3rem; text-align: center; background: url('https://files.catbox.moe/67uyzl.jpeg') center/cover no-repeat; }
-        .hero::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 1; }
-        .hero-content { position: relative; z-index: 2; max-width: 800px; width: 100%; display: flex; flex-direction: column; align-items: center; }
-        .hero-tag { display: inline-block; font-size: 0.75rem; letter-spacing: 3px; color: #ccc; border: 1px solid #555; padding: 0.4rem 1rem; border-radius: 30px; margin-bottom: 1.5rem; text-transform: uppercase; }
-        .hero-text h1 { font-size: 4.5rem; font-weight: 900; line-height: 1.1; margin-bottom: 1.5rem; color: #fff; letter-spacing: -1px; }
-        .hero-text h1 em { font-style: normal; color: #888; }
-        .hero-text p { font-size: 1.1rem; color: #aaa; line-height: 1.7; margin-bottom: 2rem; }
-        
-        .btn-primary { display: inline-block; background: #fff; color: #000; padding: 1rem 3rem; border-radius: 8px; font-size: 1.05rem; font-weight: 700; text-decoration: none; transition: transform 0.2s, background 0.2s; }
-        .btn-primary:hover { transform: translateY(-2px); background: #ddd; }
-
-        /* Features */
-        .features { padding: 5rem 3rem; max-width: 1300px; margin: 0 auto; }
-        .features-header { text-align: center; margin-bottom: 3rem; }
-        .features-header h2 { font-size: 2.5rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem; }
-        .features-header p { color: #888; font-size: 1rem; }
-        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .feature-card { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 12px; padding: 2rem; transition: border-color 0.3s, transform 0.3s; }
-        .feature-card:hover { border-color: #444; transform: translateY(-3px); }
-        .feature-icon { width: 44px; height: 44px; border-radius: 10px; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800; margin-bottom: 1.2rem; }
-        .feature-card h3 { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.6rem; }
-        .feature-card p { color: #777; font-size: 0.95rem; line-height: 1.6; }
-
-        /* Support */
-        .support { max-width: 600px; margin: 0 auto; padding: 5rem 2rem; border-top: 1px solid #1a1a1a; }
-        .support h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; text-align: center; }
-        .support .subtitle { color: #888; font-size: 1rem; margin-bottom: 2.5rem; text-align: center; }
-        .support-form { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 12px; padding: 2rem; }
-        .form-group { margin-bottom: 1.5rem; }
-        .form-group label { display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; background: #000; border: 1px solid #222; color: #fff; padding: 0.8rem 1rem; border-radius: 8px; font-size: 0.95rem; font-family: inherit; transition: border-color 0.2s; }
-        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #fff; }
-        .form-group textarea { min-height: 120px; resize: vertical; }
-        
-        .rating-group { display: flex; gap: 0.5rem; flex-direction: row-reverse; justify-content: flex-end; }
-        .rating-group input { display: none; }
-        .rating-group label { font-size: 2rem; color: #333; cursor: pointer; transition: color 0.2s; padding: 0; }
-        .rating-group input:checked ~ label, .rating-group label:hover, .rating-group label:hover ~ label { color: #fff; }
-        
-        .submit-btn { display: inline-block; background: #fff; color: #000; padding: 0.95rem 2.5rem; border-radius: 8px; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: transform 0.2s, background 0.2s; width: 100%; }
-        .submit-btn:hover { transform: translateY(-2px); background: #ddd; }
-        .success-msg { display: none; background: rgba(255,255,255,0.05); border: 1px solid #444; border-radius: 8px; padding: 1rem; margin-top: 1rem; color: #fff; text-align: center; }
-        .success-msg.show { display: block; }
-        footer { text-align: center; padding: 2.5rem; color: #555; font-size: 0.85rem; border-top: 1px solid #1a1a1a; }
-
-        @media (max-width: 900px) {
-            .hero-text h1 { font-size: 2.5rem; }
-            nav { padding: 1rem 1.5rem; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>MARAWAN — Discord Bot</title>
+<meta name="description" content="MARAWAN Discord bot: moderation, server protection, tickets, giveaways and community tools.">
+<style>
+:root{--bg:#070707;--panel:#101010;--panel2:#151515;--line:#252525;--text:#f5f5f5;--muted:#999;--accent:#e5e5e5;--green:#73d69a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+header{height:74px;position:sticky;top:0;z-index:20;background:#080808eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{font-size:20px;font-weight:900;letter-spacing:1.8px}.brand span{color:#777}
+.links{display:flex;align-items:center;gap:26px;color:#aaa;font-size:14px}
+.links a:hover{color:#fff}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 19px;border-radius:9px;border:1px solid #333;background:#151515;color:#fff;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:#777}
+.btn.light{background:#f2f2f2;color:#090909;border-color:#f2f2f2}
+.menu{display:none;background:none;border:1px solid #333;color:white;padding:8px 11px;border-radius:8px}
+.hero{padding:105px 0 90px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero:before{content:"";position:absolute;width:620px;height:420px;left:50%;top:-260px;transform:translateX(-50%);background:#fff;filter:blur(170px);opacity:.09;pointer-events:none}
+.tag{display:inline-flex;align-items:center;gap:9px;border:1px solid #303030;background:#111;padding:7px 13px;border-radius:30px;color:#bbb;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+.dot{width:7px;height:7px;background:#777;border-radius:50%;display:inline-block}
+h1{font-size:clamp(42px,7vw,76px);line-height:1.04;letter-spacing:-3px;margin:25px 0 18px;font-weight:900}
+h1 span{color:#888}
+.lead{max-width:660px;margin:0 auto;color:#aaa;font-size:17px}
+.hero-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.trust-note{color:#777;font-size:12px;margin-top:18px}
+.section{padding:82px 0}
+.section-head{text-align:center;margin:0 auto 36px;max-width:680px}
+.eyebrow{color:#888;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}
+h2{font-size:clamp(29px,4vw,42px);letter-spacing:-1.3px;line-height:1.15;margin:10px 0}
+.section-head p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:linear-gradient(145deg,#121212,#0c0c0c);border:1px solid var(--line);border-radius:14px;padding:23px;min-height:170px;transition:.2s}
+.card:hover{border-color:#555;transform:translateY(-3px)}
+.icon{width:38px;height:38px;border-radius:10px;background:#eee;color:#080808;display:grid;place-items:center;font-weight:900;margin-bottom:17px}
+.card h3{font-size:17px;margin-bottom:7px}.card p{color:#929292;font-size:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:26px}
+.panel h3{font-size:20px;margin-bottom:8px}.panel>p{color:#999;font-size:14px;margin-bottom:18px}
+.status-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #222;font-size:14px}
+.status-row:last-child{border:0}.status-label{color:#aaa}.status-value{color:#888;font-size:12px}
+.command-list{display:grid;gap:10px}
+.command{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#090909;border:1px solid #222;padding:12px 14px;border-radius:9px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#eee;font-size:13px}
+.command small{color:#777;text-align:right;font-size:12px}
+.note{border:1px solid #343434;background:#111;border-radius:10px;padding:13px 15px;color:#999;font-size:12px;margin-top:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{padding:22px;border:1px solid var(--line);border-radius:13px;background:#0d0d0d}
+.num{font-size:12px;color:#777;letter-spacing:1px}.step h3{margin:9px 0 5px}.step p{font-size:13px;color:#888}
+.faq{max-width:800px;margin:auto;display:grid;gap:10px}
+details{background:#0e0e0e;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+summary{cursor:pointer;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:#888}details[open] summary:after{content:"−"}
+details p{color:#999;font-size:14px;padding-top:12px}
+.support-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px}
+.form{display:grid;gap:13px}
+label{font-size:12px;color:#aaa;font-weight:700}
+input,textarea,select{width:100%;margin-top:6px;padding:12px 13px;background:#080808;border:1px solid #303030;border-radius:8px;color:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#888}
+textarea{min-height:125px;resize:vertical}
+.form-message{display:none;padding:12px;border:1px solid #555;border-radius:8px;color:#ddd;font-size:13px}
+.form-message.show{display:block}
+footer{border-top:1px solid var(--line);padding:28px 0;color:#777;font-size:12px}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:800px){.links{display:none;position:absolute;top:73px;left:0;right:0;background:#090909;border-bottom:1px solid #222;padding:18px 22px;flex-direction:column;align-items:flex-start}.links.open{display:flex}.menu{display:block}.nav-actions .btn{display:none}.grid{grid-template-columns:repeat(2,1fr)}.split,.support-grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+@media(max-width:520px){.wrap{width:min(100% - 28px,1120px)}.hero{padding:78px 0 70px}h1{letter-spacing:-2px}.lead{font-size:15px}.section{padding:62px 0}.grid{grid-template-columns:1fr}.card{min-height:auto}.panel{padding:20px}}
+</style>
 </head>
 <body>
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="#home">MARAWAN<span>'S</span></a>
+  <nav class="links" id="navLinks"><a href="#features">Features</a><a href="#commands">Commands</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="#support">Support</a></nav>
+  <div class="nav-actions"><a class="btn light" href="https://discord.com/oauth2/authorize?client_id=1581001387704058050&permissions=0&integration_type=0&scope=bot" target="_blank" rel="noopener">Add to Discord ↗</a><button class="menu" id="menuBtn" aria-label="Open menu">☰</button></div>
+ </div>
+</header>
+<main id="home">
+<section class="hero"><div class="wrap">
+ <div class="tag"><i class="dot"></i> Discord community bot</div>
+ <h1>One bot.<br><span>More control.</span></h1>
+ <p class="lead">Tools for moderation, server safety, tickets, giveaways and community activity — gathered in one place.</p>
+ <div class="hero-buttons"><a class="btn light" href="https://discord.com/oauth2/authorize?client_id=1581001387704058050&permissions=0&integration_type=0&scope=bot" target="_blank" rel="noopener">Add MARAWAN ↗</a><a class="btn" href="#features">Explore features ↓</a></div>
+ <p class="trust-note">No fake live counters. Live bot status and dashboard controls are shown only after a backend is connected.</p>
+</div></section>
 
-    <nav>
-        <div class="logo">MARAWAN<span>'S</span></div>
-    </nav>
+<section class="section" id="features"><div class="wrap">
+ <div class="section-head"><div class="eyebrow">What it can do</div><h2>Built for your server</h2><p>Feature overview based on the bot project. Availability depends on the deployed bot version and server configuration.</p></div>
+ <div class="grid">
+  <article class="card"><div class="icon">盾</div><h3>Server protection</h3><p>Anti-spam, link and invite controls, raid monitoring and moderation safeguards.</p></article>
+  <article class="card"><div class="icon">M</div><h3>Moderation</h3><p>Staff tools for warnings, timeouts, kicks, bans, message cleanup and moderation logs.</p></article>
+  <article class="card"><div class="icon">T</div><h3>Ticket system</h3><p>Organize member support requests, staff handling and ticket transcripts.</p></article>
+  <article class="card"><div class="icon">G</div><h3>Giveaways</h3><p>Run and manage community giveaways with entries and winner selection.</p></article>
+  <article class="card"><div class="icon">★</div><h3>Community tools</h3><p>Economy, work rewards, shop, inventory and mini-games.</p></article>
+  <article class="card"><div class="icon">⚙</div><h3>Server settings</h3><p>Configure supported features such as prefixes, logs and suggestion channels.</p></article>
+ </div>
+</div></section>
 
-    <section class="hero">
-        <div class="hero-content">
-            <div class="hero-text">
-                <span class="hero-tag">All-in-One Discord Bot</span>
-                <h1>Everything your<br>server <em>needs.</em></h1>
-                <p>Security, moderation, tickets & more — one powerful bot for your entire Discord server.</p>
-                <a class="btn-primary" href="https://discord.com/oauth2/authorize?client_id=1581001387704058050&permissions=8&integration_type=0&scope=bot" target="_blank">Join Bot From Here</a>
-            </div>
-        </div>
-    </section>
+<section class="section" id="commands"><div class="wrap">
+ <div class="section-head"><div class="eyebrow">Quick reference</div><h2>Start with a command</h2><p>These are examples from the current bot build, not a complete command list.</p></div>
+ <div class="split">
+  <div class="panel"><h3>Useful commands</h3><p>Use the server's configured prefix. The default prefix in this build is <code>!</code>.</p>
+   <div class="command-list">
+    <div class="command"><code>!help</code><small>Show available commands</small></div>
+    <div class="command"><code>!work</code><small>Earn economy rewards</small></div>
+    <div class="command"><code>!shop</code><small>View available shop items</small></div>
+    <div class="command"><code>!inventory</code><small>View your inventory</small></div>
+    <div class="command"><code>!setprefix</code><small>Change the server prefix</small></div>
+   </div>
+  </div>
+  <div class="panel"><h3>Bot connection</h3><p>We don't claim the bot is online unless its live API confirms it.</p>
+   <div class="status-row"><span class="status-label">Connection status</span><span class="status-value">Not connected to website</span></div>
+   <div class="status-row"><span class="status-label">Live server count</span><span class="status-value">Unavailable</span></div>
+   <div class="status-row"><span class="status-label">Live latency</span><span class="status-value">Unavailable</span></div>
+   <div class="note">To show real status, connect a secure backend endpoint that reads the bot's actual Discord connection. Never put your bot token in this HTML file.</div>
+  </div>
+ </div>
+</div></section>
 
-    <section class="features" id="features">
-        <div class="features-header">
-            <h2>Features</h2>
-            <p>Everything you need to manage and protect your server.</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card"><div class="feature-icon">S</div><h3>Advanced Security</h3><p>Anti-spam, anti-link, anti-invite & more.</p></div>
-            <div class="feature-card"><div class="feature-icon">B</div><h3>Bad Words Filter</h3><p>Add banned words with custom punishments per word.</p></div>
-            <div class="feature-card"><div class="feature-icon">T</div><h3>Ticket System</h3><p>Full ticket setup with custom embeds and buttons.</p></div>
-            <div class="feature-card"><div class="feature-icon">M</div><h3>Moderation</h3><p>Warn, mute, kick, ban, purge & more with logs.</p></div>
-        </div>
-    </section>
+<section class="section" id="setup"><div class="wrap">
+ <div class="section-head"><div class="eyebrow">Getting started</div><h2>Set up in three steps</h2><p>Invite the bot, configure permissions, then use its help command.</p></div>
+ <div class="steps">
+  <div class="step"><div class="num">STEP 01</div><h3>Invite the bot</h3><p>Use the Add to Discord button and select the server where you have permission to add apps.</p></div>
+  <div class="step"><div class="num">STEP 02</div><h3>Review permissions</h3><p>Grant only the permissions the enabled bot features need. Check role hierarchy for moderation actions.</p></div>
+  <div class="step"><div class="num">STEP 03</div><h3>Run !help</h3><p>Check the commands available in your deployed version and configure the features you plan to use.</p></div>
+ </div>
+ <p class="note">The invite link currently uses permissions=0. Discord may therefore ask you to configure permissions separately; the website does not silently grant administrator access.</p>
+</div></section>
 
-    <section class="support" id="support">
-        <h2>Support</h2>
-        <p class="subtitle">Having an issue? Tell us about it and rate your experience.</p>
-        <form class="support-form" id="supportForm">
-            <div class="form-group">
-                <label for="name">Your Name / Discord Tag</label>
-                <input type="text" id="name" placeholder="e.g. Marawan#1234" required>
-            </div>
-            <div class="form-group">
-                <label for="issueType">Issue Type</label>
-                <select id="issueType" required>
-                    <option value="">-- Select --</option>
-                    <option value="bug">Bug / Error</option>
-                    <option value="feature">Feature Request</option>
-                    <option value="abuse">Report a User</option>
-                    <option value="other">Other</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="message">Describe Your Problem</label>
-                <textarea id="message" placeholder="Write your issue here..." required></textarea>
-            </div>
-            <div class="form-group">
-                <label>Rate Your Experience (1-5)</label>
-                <div class="rating-group">
-                    <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
-                    <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
-                    <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label>
-                    <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
-                    <input type="radio" id="star1" name="rating" value="1" required><label for="star1">★</label>
-                </div>
-            </div>
-            <button type="submit" class="submit-btn">Submit</button>
-            <div class="success-msg" id="successMsg">✅ Your message has been sent. Thank you!</div>
-        </form>
-    </section>
+<section class="section" id="faq"><div class="wrap">
+ <div class="section-head"><div class="eyebrow">Help center</div><h2>Frequently asked questions</h2></div>
+ <div class="faq">
+  <details><summary>Why doesn't the website show online status?</summary><p>A static HTML page cannot verify a Discord bot's live connection by itself. A secure backend/API needs to be connected before online status, latency or server counts can be displayed honestly.</p></details>
+  <details><summary>Can I manage my server from this page?</summary><p>Not yet. This version is a responsive information website. Real server settings and dashboard controls require Discord OAuth login, a backend, permission checks and database storage.</p></details>
+  <details><summary>Where do I find all commands?</summary><p>Invite the bot and run <code>!help</code>. The bot's configured prefix may be different if a server administrator changed it.</p></details>
+  <details><summary>Does the support form send a message to staff?</summary><p>This static version saves submitted support requests only in this browser. It does not send them to Discord or to the bot owner. A backend endpoint is required for real delivery.</p></details>
+ </div>
+</div></section>
 
-    <footer>
-        © 2026 MARAWAN'S
-    </footer>
-
-    <script>
-        document.getElementById('supportForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const msg = document.getElementById('successMsg');
-            msg.classList.add('show');
-            this.reset();
-            setTimeout(() => msg.classList.remove('show'), 4000);
-        });
-    </script>
-
+<section class="section" id="support"><div class="wrap">
+ <div class="section-head"><div class="eyebrow">Contact</div><h2>MARAWAN support</h2><p>Send a note from this device. Read the notice below before submitting.</p></div>
+ <div class="support-grid">
+  <div class="panel"><h3>Need help?</h3><p>Include what you were trying to do, what happened, and the command or feature involved. Do not send passwords, bot tokens or private account details.</p><div class="note">Honest delivery notice: this site currently has no support server endpoint. Submissions are stored locally in this browser only and are not visible to the bot owner.</div></div>
+  <form class="panel form" id="supportForm">
+   <div><label for="supportName">Name or Discord username</label><input id="supportName" maxlength="80" required placeholder="Your username"></div>
+   <div><label for="supportType">Request type</label><select id="supportType" required><option value="">Choose one</option><option>Bug report</option><option>Feature request</option><option>General question</option><option>Other</option></select></div>
+   <div><label for="supportText">Message</label><textarea id="supportText" maxlength="1500" required placeholder="Describe the issue..."></textarea></div>
+   <button class="btn light" type="submit">Save request on this device</button>
+   <div class="form-message" id="formMessage" role="status"></div>
+  </form>
+ </div>
+</div></section>
+</main>
+<footer><div class="wrap foot"><span>© <span id="year"></span> MARAWAN'S. All rights reserved.</span><span>Independent Discord bot project · Website status: static</span></div></footer>
+<script>
+const menuBtn=document.getElementById('menuBtn');
+const navLinks=document.getElementById('navLinks');
+menuBtn.addEventListener('click',()=>navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLinks.classList.remove('open')));
+document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('supportForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const request={name:document.getElementById('supportName').value.trim(),type:document.getElementById('supportType').value,message:document.getElementById('supportText').value.trim(),createdAt:new Date().toISOString()};
+ const box=document.getElementById('formMessage');
+ try{
+  const items=JSON.parse(localStorage.getItem('marawan_support_requests')||'[]');
+  items.push(request);
+  localStorage.setItem('marawan_support_requests',JSON.stringify(items));
+  box.textContent='Saved on this device only. It has NOT been sent to the bot owner or Discord.';
+  box.classList.add('show');
+  e.target.reset();
+ }catch(err){
+  box.textContent='Could not save in this browser. No message was sent.';
+  box.classList.add('show');
+ }
+});
+</script>
 </body>
 </html>
